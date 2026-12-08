@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Two-tier pool whose latency, PCIe and KV parameters are fitted to the live Tesla T4 measurements (3 seeds, mean$\pm$std). Prices and the quality curve are scaled from the default tiers (not measured).}
+\label{tab:t4_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{E2E SLA (\%)} & \textbf{Lat.\ SLA (\%)} & \textbf{Qual.\ SLA (\%)} & \textbf{P95 (s)} & \textbf{Cost/succ.\ (\$)} & \textbf{Utility (\$)} & \textbf{Budget ok (\%)} \\
+\midrule
+All-SLM & 0.7$\pm$0.3 & 100.0$\pm$0.0 & 0.7$\pm$0.3 & 83.4$\pm$3.1 & 0.3530$\pm$0.1887 & -0.52$\pm$0.02 & 100.0$\pm$0.0 \\
+All-LLM (prefix cache) & 73.0$\pm$4.4 & 73.4$\pm$4.2 & 99.1$\pm$0.2 & 136.5$\pm$3.3 & 0.0206$\pm$0.0010 & 4.04$\pm$0.36 & 77.8$\pm$19.2 \\
+RouteLLM-style & 86.6$\pm$6.0 & 87.7$\pm$6.1 & 98.1$\pm$0.9 & 126.4$\pm$3.7 & 0.0212$\pm$0.0014 & 4.75$\pm$0.65 & 55.6$\pm$19.2 \\
+Cascade & 72.8$\pm$5.5 & 73.8$\pm$5.5 & 98.1$\pm$0.9 & 146.1$\pm$5.3 & 0.0314$\pm$0.0024 & 1.87$\pm$0.67 & 33.3$\pm$0.0 \\
+Continuum-style & 63.2$\pm$3.7 & 63.4$\pm$3.3 & 99.1$\pm$0.2 & 159.9$\pm$7.2 & 0.0399$\pm$0.0022 & 0.22$\pm$0.40 & 33.3$\pm$0.0 \\
+Agentix-style & 75.3$\pm$6.8 & 75.7$\pm$6.4 & \textbf{99.1$\pm$0.2} & 136.9$\pm$5.3 & 0.0200$\pm$0.0017 & 4.36$\pm$0.77 & 77.8$\pm$19.2 \\
+\textbf{StateRoute} & \textbf{87.3$\pm$3.9} & \textbf{94.3$\pm$2.1} & 89.4$\pm$3.5 & \textbf{122.7$\pm$3.7} & \textbf{0.0174$\pm$0.0007} & \textbf{5.78$\pm$0.40} & \textbf{77.8$\pm$19.2} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,77 @@
+\section{Performance Evaluation}
+\label{sec:eval}
+
+Evaluation follows two tracks. First, live GPU measurements on real Qwen2.5 weights~\cite{qwen2025qwen25} calibrate our prefill, PCIe offload, and step-reliability equations while testing the Routing--State Paradox directly on hardware. Second, five-seed multi-tenant simulations covering ToolBench-style~\cite{qin2024toolllm}, $\tau$-bench-style~\cite{yao2024taubench}, and SWE-ReAct-style~\cite{jimenez2024swebench, yao2023react} workloads under bursty traffic~\cite{wang2024burstgpt} compare StateRoute against seven baselines, including a T4-calibrated two-tier pool, per-workload breakdown, cluster scale-out, tight-budget ablation, and empirical checks of Theorems~\ref{thm:lyapunov}--\ref{thm:robustness}.
+
+\subsection{Experimental Setup and Baselines}
+The primary multi-tenant benchmark models three GQA tiers~\cite{ainslie2023gqa, qwen2025qwen25}: \texttt{SLM-7B} ($56\,$KB/tok KV), \texttt{Mid-14B} ($192\,$KB/tok), and \texttt{Large-32B} ($256\,$KB/tok), backed by host DRAM over PCIe Gen4 ($18\,$GB/s). Three tenant classes (\emph{Gold}, \emph{Silver}, \emph{Bronze}) submit multi-turn workflows of 4--9 turns ($1.4\text{K}$--$18\text{K}$ accumulated tokens; log-normal tool pauses from $0.1\,$s to $12\,$s) over 40 slots across five seeds ($\approx 2{,}800$ workflows per method, disjoint from hold-out tuning seed 7).
+
+We evaluate seven baselines: (1)~\texttt{All-SLM}, (2)~\texttt{All-LLM (prefix cache)} reflecting default vLLM/SGLang prefix reuse~\cite{kwon2023vllm, zheng2024sglang}, (3)~\texttt{RouteLLM-style} stateless routing~\cite{ong2025routellm, ding2024hybridllm}, (4)~\texttt{Cascade} sequential escalation~\cite{chen2023frugalgpt}, (5)~\texttt{Continuum-style} single-model TTL KV pinning~\cite{li2025continuum}, (6)~\texttt{Agentix-style} single-model slack-priority scheduling~\cite{luo2025agentix}, and (7)~\texttt{Oracle}, an offline DP reference with exact foresight over future turns.
+
+\subsection{Real-GPU Testbed Validation and Calibration}
+To verify kernel timings and KV transfer costs on real weights, we ran an FP16 dual-tier setup (\texttt{Qwen2.5-0.5B-Instruct} and \texttt{Qwen2.5-3B-Instruct}~\cite{qwen2025qwen25}) using PyTorch \texttt{DynamicCache} on an NVIDIA Tesla T4 ($14.6\,$GB VRAM; measured pinned-memory PCIe bandwidth: $11.48\,$GB/s H2D and $12.19\,$GB/s D2H). Fixed-length synthetic token sequences isolate prefill and PCIe timings from tokenizer and generation-length variance.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig_real_gpu_testbed.pdf}
+\caption{Real NVIDIA Tesla T4 GPU testbed measurements. (a) Measured Cold Prefill vs.\ HBM-Pinned Hit and CPU DRAM-Restore latencies on \texttt{Qwen2.5-3B-Instruct}, alongside the fitted analytical model ($\text{MAPE}=0.08\%$). (b) Live 6-turn agentic Routing--State Paradox showing $1.91\times$ and $2.59\times$ cumulative TTFT inflation under stateless and cascade routing.}
+\label{fig:real_gpu}
+\end{figure*}
+
+Fig.~\ref{fig:real_gpu}(a) compares prefill TTFT across $512$ to $4{,}096$ prefix tokens on \texttt{Qwen2.5-3B-Instruct}. Fitting~\eqref{eq:prefill} via non-negative least squares produces $0.08\%$ MAPE on \texttt{Qwen2.5-3B-Instruct} and $4.59\%$ MAPE on \texttt{Qwen2.5-0.5B-Instruct}, matching the linear-plus-quadratic scaling observed on hardware. At $4{,}096$ tokens ($144.0\,$MB KV cache), HBM-pinned reuse runs $15.8\times$ faster than cold prefill ($0.1169\,$s vs.\ $1.8434\,$s). Offloading KV tensors to pinned host DRAM during external tool pauses and restoring over PCIe adds $34.6\,$ms ($0.1515\,$s total, still $12.2\times$ faster than cold prefill) while freeing all paused HBM space.
+
+In Fig.~\ref{fig:real_gpu}(b), a 6-turn accumulating trajectory ($1{,}024 \to 3{,}584$ prompt tokens plus $48$ decode tokens/turn) runs directly on the T4. \texttt{StateRoute (DRAM-Offload)} records $1.710\,$s cumulative TTFT ($12.904\,$s total compute), on par with \texttt{All-LLM (PrefixCache)} ($1.782\,$s) without holding HBM across pauses. Switching across tiers in \texttt{Stateless-Route} pushes cumulative TTFT to $3.263\,$s ($1.91\times$ higher), and \texttt{Cascade-Routing} reaches $4.433\,$s ($2.59\times$ higher), giving StateRoute a $47.6\%$ and $61.4\%$ TTFT reduction.
+
+To check the logistic step-reliability form $q(d, m)$ on real prompts, both models were evaluated on the T4 over $120$ stratified tasks: $60$ GSM8K problems~\cite{cobbe2021gsm8k} grouped by reference step count ($\le 2$, $3$--$4$, and $\ge 6$ steps) and $60$ deterministic Tool/MCP tasks (Easy JSON extraction, Medium session-credit calculation, and Hard multi-turn KV recomputation math). As shown in Fig.~\ref{fig:real_acc}, accuracy drops sharply once difficulty crosses a tier's capability: \texttt{Qwen2.5-3B} scores $97.5\%$ on Easy ($100.0\%$ on Tool/MCP) and $70.0\%$ on Medium ($100.0\%$ on Tool/MCP), while \texttt{Qwen2.5-0.5B} drops from $42.5\%$ on Easy to $2.5\%$ on Medium and Hard. On Hard tasks, \texttt{Qwen2.5-3B} also falls to $10.0\%$, confirming why production clusters need a larger tier (14B/32B) in addition to SLMs. Logistic curve fits achieve $0.06\%$ MAE for $0.5\text{B}$ and $0.03\%$ MAE for $3\text{B}$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig_real_accuracy.pdf}
+\caption{Empirical quality-curve calibration on NVIDIA Tesla T4 ($N{=}120$ real tasks). (a) Measured accuracy on GSM8K and Tool/MCP tasks across Easy, Medium, and Hard strata. (b) Fitted logistic reliability curves $q(d, m)$ confirming tier-dependent accuracy drop-off ($0.03\%$--$0.06\%$ MAE).}
+\label{fig:real_acc}
+\end{figure*}
+
+\input{tables/main_table}
+
+\subsection{Main Multi-Tenant Performance (5 Seeds)}
+Table~\ref{tab:main_results} and Fig.~\ref{fig:main_comp} summarize five-seed mean$\pm$std results. Among online methods, \texttt{StateRoute} reaches the highest net utility ($\$10.96 \pm 0.54$), exceeding \texttt{RouteLLM-style} ($\$8.76$) by $25.1\%$, \texttt{Agentix-style} ($\$4.61$) by $2.38\times$, \texttt{All-LLM} ($\$4.37$) by $2.51\times$, and \texttt{Cascade} ($\$0.87$) by $12.6\times$, and reaching $84.0\%$ of the offline \texttt{Oracle} ($\$13.04$). Cost per successful workflow drops to $\$0.0210$ ($31.9\%$ below \texttt{All-LLM} and $18.5\%$ below \texttt{RouteLLM-style}), while tenant budget compliance rises from $33.3\%$ under \texttt{RouteLLM-style} to $73.3\%$.
+
+A direct comparison with \texttt{RouteLLM-style} highlights the budget--quality trade-off. \texttt{RouteLLM-style} attains slightly higher raw E2E SLA ($92.6\%$ vs.\ $90.0\%$) because it aggressively routes hard turns for quality ($97.8\%$ vs.\ $91.6\%$), but that policy switches tiers on $62.8\%$ of follow-up turns, lowers KV hit rate to $37.2\%$, and violates two-thirds of tenant budgets. \texttt{StateRoute} cuts tier switches nearly in half ($32.6\%$), raises KV hit rate to $61.9\%$, leads all viable methods in Latency SLA ($96.2\%$ vs.\ $94.0\%$), and stays within tenant spend caps far more reliably. Meanwhile, single-model baselines (\texttt{All-LLM}, \texttt{Agentix-style}, \texttt{Continuum-style}) achieve $99.0\%$ quality SLA but saturate the Large-32B tier during bursts, holding Latency SLA to $63.0\%$--$70.3\%$ and P95 makespan to $79.1$--$88.6\,$s.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig_main_comparison.pdf}
+\caption{Main five-seed multi-tenant comparison (mean$\pm$std): (a) End-to-End SLA attainment, (b) Net system utility, and (c) Tenant budget compliance rate.}
+\label{fig:main_comp}
+\end{figure*}
+
+\input{tables/t4_table}
+
+\subsection{Tesla T4-Calibrated Two-Tier Evaluation}
+Table~\ref{tab:t4_results} evaluates a two-tier pool (\texttt{T4-0.5B} and \texttt{T4-3B}) driven directly by the measured T4 prefill fits, KV footprints ($12\,$KB/tok and $36\,$KB/tok), decode TPOT, and $11.48\,$GB/s PCIe bandwidth (prices and quality curves are scaled from the default tiers). Under the tighter $7.4\,$GB residual HBM KV pool of a single T4, \texttt{StateRoute} leads every viable online baseline across all primary metrics: $87.3\%$ E2E SLA (vs.\ $86.6\%$ for \texttt{RouteLLM-style} and $75.3\%$ for \texttt{Agentix-style}), $94.3\%$ Latency SLA, $122.7\,$s P95 makespan, $\$0.0174$ cost per success, $\$5.78$ net utility ($+21.7\%$ over \texttt{RouteLLM-style}), and $77.8\%$ budget compliance.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig_workload_scaleout.pdf}
+\caption{(a) Per-workload E2E SLA attainment across ToolBench-style, $\tau$-bench-style, and SWE-ReAct-style workflows (5 seeds). (b) Cluster scale-out ($1\times$, $2\times$, $4\times$ load and GPU pool): normalized net utility per scale unit remains stable.}
+\label{fig:wl_scale}
+\end{figure*}
+
+\subsection{Workload Breakdown and Cluster Scale-Out}
+Fig.~\ref{fig:wl_scale}(a) breaks down SLA attainment by workload type. On ToolBench-style and $\tau$-bench-style tasks, \texttt{StateRoute} reaches $99.0\%$ and $99.1\%$ E2E SLA (matching \texttt{RouteLLM-style} at $99.1\%$ and $98.6\%$, and well above \texttt{All-LLM} at $82.2\%$ and $83.0\%$) at lower average cost ($\$0.0143$ and $\$0.0166$ vs.\ $\$0.0156$ and $\$0.0189$). On long-context, slow-tool SWE-ReAct-style tasks, \texttt{All-LLM} falls to $29.0\%$ SLA (P95 $98.9\,$s), whereas \texttt{StateRoute} reaches $62.0\%$ SLA while cutting cost by $33.4\%$ relative to \texttt{RouteLLM-style} ($\$0.0295$ vs.\ $\$0.0443$).
+
+Fig.~\ref{fig:wl_scale}(b) scales arrivals and GPU capacity together across $1\times$, $2\times$, and $4\times$ (up to $56$ workflows/slot). Total net utility grows linearly for \texttt{StateRoute} ($\$8.0 \to \$17.3 \to \$34.0$, staying at $\$8.0$--$\$8.7$ per scale unit vs.\ $\$6.3$--$\$7.0$ for \texttt{RouteLLM-style}), and per-turn control latency stays between $0.22\,$ms and $0.31\,$ms, consistent with Theorem~\ref{thm:complexity}.
+
+\input{tables/ablation_table}
+
+\subsection{Tight-Budget Ablation, $V$-Sweep, and Noise Robustness}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report 3-seed ablations and a $V$-sweep over 60 slots under tighter budgets ($0.6\times$ baseline cap). Removing cache-aware DP (\texttt{w/o Cache-Aware DP}) causes the steepest drop: net utility falls $39.3\%$ ($\$17.21 \to \$10.44$), SLA drops from $89.6\%$ to $84.5\%$, and worst-tenant overspend rises from $2.07\times$ to $2.54\times$. Disabling DRAM offloading (\texttt{w/o DRAM Offload}) reduces utility by $11.0\%$ ($\$15.31$) and lifts overspend to $2.28\times$; disabling the online tool-latency estimator lowers utility by $5.1\%$ ($\$16.33$).
+
+Removing virtual queues (\texttt{w/o Lyapunov Queues}) gives slightly higher unconstrained utility ($\$17.76$ vs.\ $\$17.21$) because it disregards cumulative constraint debt, at the cost of a higher worst-tenant SLA violation rate ($19.0\%$ vs.\ $17.9\%$) and no long-term spend feedback. In Fig.~\ref{fig:ablation}(c), sweeping $V \in [0.5, 512]$ monotonically raises utility from $\$16.21$ to $\$17.73$. Because the $0.6\times$ budget cap violates Slater's interior-point condition for the strictest tenant, time-averaged $\sum_u Z_u$ edges down from $3.45$ to $2.87$ with $V$ rather than growing as $O(V)$, since larger $V$ favors warm-cache decisions that avoid cold prefills and reduce per-workflow cost ($\$0.022 \to \$0.020$). Finally, injecting predictor noise $\epsilon_d \in \{0.00, 0.04, 0.08, 0.12, 0.18\}$ (with $\epsilon_\tau = 1.5\epsilon_d$) lowers utility smoothly from $\$10.77 \to \$10.80 \to \$10.15 \to \$9.46 \to \$7.89$ (SLA $91.0\% \to 79.5\%$), matching the linear sensitivity in Theorem~\ref{thm:robustness}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig_ablation_and_lyapunov.pdf}
+\caption{Tight-budget ($0.6\times$ budget scale, 60 slots, 3 seeds) ablation and sensitivity analysis: (a) Net utility, (b) Worst-tenant budget overspend ratio, and (c) Lyapunov $V$ sweep showing monotonic utility gain and finite-horizon queue response.}
+\label{fig:ablation}
+\end{figure*}

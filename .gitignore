@@ -1,0 +1,19 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Overleaf zip bundle & internal submission notes (keep repo clean)
+stateroute_tsc_overleaf.zip
+paper/cover_letter.txt
+paper/BIB_VERIFICATION_NOTES.md
+paper/SUBMISSION_CHECKLIST.md
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

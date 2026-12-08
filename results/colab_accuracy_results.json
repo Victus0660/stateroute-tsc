@@ -1,0 +1,2039 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "slm_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "llm_model": "Qwen/Qwen2.5-3B-Instruct",
+  "num_tasks": 120,
+  "slm_eval_seconds": 92.8,
+  "llm_eval_seconds": 161.4,
+  "slm_summary": {
+    "all": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 40,
+        "accuracy": 0.425
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 40,
+        "accuracy": 0.025
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 40,
+        "accuracy": 0.025
+      }
+    },
+    "gsm8k": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 20,
+        "accuracy": 0.55
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 20,
+        "accuracy": 0.05
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 20,
+        "accuracy": 0.05
+      }
+    },
+    "tool_mcp": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 20,
+        "accuracy": 0.3
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 20,
+        "accuracy": 0.0
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 20,
+        "accuracy": 0.0
+      }
+    }
+  },
+  "llm_summary": {
+    "all": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 40,
+        "accuracy": 0.975
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 40,
+        "accuracy": 0.7
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 40,
+        "accuracy": 0.1
+      }
+    },
+    "gsm8k": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 20,
+        "accuracy": 0.95
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 20,
+        "accuracy": 0.4
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 20,
+        "accuracy": 0.2
+      }
+    },
+    "tool_mcp": {
+      "easy": {
+        "difficulty": 0.25,
+        "n": 20,
+        "accuracy": 1.0
+      },
+      "medium": {
+        "difficulty": 0.55,
+        "n": 20,
+        "accuracy": 1.0
+      },
+      "hard": {
+        "difficulty": 0.85,
+        "n": 20,
+        "accuracy": 0.0
+      }
+    }
+  },
+  "slm_records": [
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "75",
+      "pred": "75",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "280",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "160",
+      "pred": "160",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "26",
+      "pred": "26",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "7",
+      "pred": "4",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "6",
+      "pred": "6",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "10",
+      "pred": "19",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "1400",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "300",
+      "pred": "300",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "200",
+      "pred": "2000",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "360",
+      "pred": "360",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "8",
+      "pred": "8.00",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "450",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "60",
+      "pred": "60",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "60",
+      "pred": "4",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "540",
+      "pred": "390",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "450",
+      "pred": "40",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "375",
+      "pred": "375",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "120",
+      "pred": "120",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "7",
+      "pred": "7",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "7",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "4",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "18",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "13",
+      "pred": "5",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "450",
+      "pred": "400",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "98",
+      "pred": "93",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2280",
+      "pred": "1450",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2640",
+      "pred": "12",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "12",
+      "pred": "24",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "1",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "7200",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "12",
+      "pred": "5",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "3",
+      "pred": "9",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "803",
+      "pred": "730",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "273",
+      "pred": "276",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "150",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "3",
+      "pred": "3",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2",
+      "pred": "65",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "10",
+      "pred": "40",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "96",
+      "pred": "20",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "59",
+      "pred": "10",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "5",
+      "pred": "7",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "2",
+      "pred": "0.55",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "4400",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "88",
+      "pred": "17",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "4",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "18",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "16",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "16",
+      "pred": "7",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "79",
+      "pred": "4",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "100",
+      "pred": "250",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "29",
+      "pred": "5",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "11",
+      "pred": "37.5",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1198",
+      "pred": "44",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "54",
+      "pred": "68",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "5760",
+      "pred": "336",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "58",
+      "pred": "58",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "8",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1596",
+      "pred": "1680",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "40",
+      "pred": "20",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "47",
+      "pred": "47",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "54",
+      "pred": "108",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "61",
+      "pred": "61",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "68",
+      "pred": "68",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "75",
+      "pred": "150",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "82",
+      "pred": "164",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "89",
+      "pred": "274",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "96",
+      "pred": "184",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "103",
+      "pred": "207",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "110",
+      "pred": "220",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "117",
+      "pred": "43",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "124",
+      "pred": "124",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "131",
+      "pred": "262",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "138",
+      "pred": "46",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "145",
+      "pred": "230",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "152",
+      "pred": "152",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "159",
+      "pred": "40",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "166",
+      "pred": "233",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "173",
+      "pred": "173",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "31",
+      "pred": "48",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "54",
+      "pred": "30",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "83",
+      "pred": "42",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "118",
+      "pred": "40",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "163",
+      "pred": "18",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "75",
+      "pred": "18",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "113",
+      "pred": "12",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "157",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "211",
+      "pred": "18",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "267",
+      "pred": "24",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "119",
+      "pred": "10",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "172",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "235",
+      "pred": "240",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "300",
+      "pred": "30",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "371",
+      "pred": "36",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "163",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "235",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "309",
+      "pred": "180",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "389",
+      "pred": "0",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "475",
+      "pred": "42",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "880",
+      "pred": "530",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "950",
+      "pred": "575",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1020",
+      "pred": "620",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1090",
+      "pred": "665",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1160",
+      "pred": "710",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1130",
+      "pred": "655",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1200",
+      "pred": "700",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1270",
+      "pred": "745",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1340",
+      "pred": "790",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1410",
+      "pred": "835",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1380",
+      "pred": "780",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1450",
+      "pred": "825",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1520",
+      "pred": "870",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1590",
+      "pred": "915",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1660",
+      "pred": "960",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1630",
+      "pred": "905",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1700",
+      "pred": "950",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1770",
+      "pred": "2225",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1840",
+      "pred": "2310",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1910",
+      "pred": "2495",
+      "correct": false
+    }
+  ],
+  "llm_records": [
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "75",
+      "pred": "75",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "280",
+      "pred": "280",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "160",
+      "pred": "160",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "26",
+      "pred": "26",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "7",
+      "pred": "7",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "6",
+      "pred": "6",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "10",
+      "pred": "0",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "1400",
+      "pred": "1400",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "300",
+      "pred": "300",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "200",
+      "pred": "200",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "360",
+      "pred": "360",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "8",
+      "pred": "8",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "450",
+      "pred": "450",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "60",
+      "pred": "60",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "60",
+      "pred": "60",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "540",
+      "pred": "540",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "450",
+      "pred": "450",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "375",
+      "pred": "375",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "120",
+      "pred": "120",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "7",
+      "pred": "7",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "7",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "4",
+      "pred": "4",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "18",
+      "pred": "5",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "13",
+      "pred": "13",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "450",
+      "pred": "450",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "98",
+      "pred": "120",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2",
+      "pred": "00",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2280",
+      "pred": "700",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2640",
+      "pred": "12",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "12",
+      "pred": "0.1",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "1",
+      "pred": "1",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "7200",
+      "pred": "7200",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "12",
+      "pred": "4",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "3",
+      "pred": "3",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "803",
+      "pred": "1",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "273",
+      "pred": "91",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "150",
+      "pred": "30",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "3",
+      "pred": "3",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "2",
+      "pred": "12",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "10",
+      "pred": "10",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "96",
+      "pred": "96",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "59",
+      "pred": "49",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "5",
+      "pred": "14",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "2",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "4400",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "88",
+      "pred": "88",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "4",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "18",
+      "pred": "1",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "16",
+      "pred": "4",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "16",
+      "pred": "9",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "79",
+      "pred": "7",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "100",
+      "pred": "250",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "29",
+      "pred": "20",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "11",
+      "pred": "20",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1198",
+      "pred": "10",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "54",
+      "pred": "54",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "5760",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "58",
+      "pred": "58",
+      "correct": true
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "8",
+      "pred": "6",
+      "correct": false
+    },
+    {
+      "domain": "gsm8k",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1596",
+      "pred": "126",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "40",
+      "pred": "40",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "47",
+      "pred": "47",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "54",
+      "pred": "54",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "61",
+      "pred": "61",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "68",
+      "pred": "68",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "75",
+      "pred": "75",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "82",
+      "pred": "82",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "89",
+      "pred": "89",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "96",
+      "pred": "96",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "103",
+      "pred": "103",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "110",
+      "pred": "110",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "117",
+      "pred": "117",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "124",
+      "pred": "124",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "131",
+      "pred": "131",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "138",
+      "pred": "138",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "145",
+      "pred": "145",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "152",
+      "pred": "152",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "159",
+      "pred": "159",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "166",
+      "pred": "166",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "easy",
+      "difficulty": 0.25,
+      "gold": "173",
+      "pred": "173",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "31",
+      "pred": "31",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "54",
+      "pred": "54",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "83",
+      "pred": "83",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "118",
+      "pred": "118",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "163",
+      "pred": "163",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "75",
+      "pred": "75",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "113",
+      "pred": "113",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "157",
+      "pred": "157",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "211",
+      "pred": "211",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "267",
+      "pred": "267",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "119",
+      "pred": "119",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "172",
+      "pred": "172",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "235",
+      "pred": "235",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "300",
+      "pred": "300",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "371",
+      "pred": "371",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "163",
+      "pred": "163",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "235",
+      "pred": "235",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "309",
+      "pred": "309",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "389",
+      "pred": "389",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "medium",
+      "difficulty": 0.55,
+      "gold": "475",
+      "pred": "475",
+      "correct": true
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "880",
+      "pred": "18",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "950",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1020",
+      "pred": "170",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1090",
+      "pred": "425",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1160",
+      "pred": "450",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1130",
+      "pred": "475",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1200",
+      "pred": "500",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1270",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1340",
+      "pred": "790",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1410",
+      "pred": "260",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1380",
+      "pred": "600",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1450",
+      "pred": "2",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1520",
+      "pred": "270",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1590",
+      "pred": "395",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1660",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1630",
+      "pred": "425",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1700",
+      "pred": "1",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1770",
+      "pred": "220",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1840",
+      "pred": "3",
+      "correct": false
+    },
+    {
+      "domain": "tool_mcp",
+      "stratum": "hard",
+      "difficulty": 0.85,
+      "gold": "1910",
+      "pred": "260",
+      "correct": false
+    }
+  ]
+}

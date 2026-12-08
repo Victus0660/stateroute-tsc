@@ -1,0 +1,35 @@
+\section{Related Work}
+\label{sec:related}
+
+Prior work spans three areas summarized in Table~\ref{tab:related}: single-model LLM serving engines, model routing and cascading, and SLA-aware cloud/edge service orchestration.
+
+\subsection{LLM Serving Systems and KV-Cache Management}
+Iteration-level batching (Orca~\cite{yu2022orca}), paged KV allocation (vLLM~\cite{kwon2023vllm}), and chunked prefill (Sarathi-Serve~\cite{agrawal2024sarathi}) established modern single-model serving throughput, while AlpaServe~\cite{li2023alpaserve} and VTC~\cite{sheng2024fairness} studied multi-model multiplexing and fair scheduling. Splitwise~\cite{patel2024splitwise}, DistServe~\cite{zhong2024distserve}, and Mooncake~\cite{qin2025mooncake} separate prefill and decode pools to eliminate cross-phase interference; GoodServe~\cite{zhao2026goodserve} improves goodput under TTFT and TPOT SLOs via slack estimation and bucket padding.
+
+For multi-turn and retrieval workloads, SGLang~\cite{zheng2024sglang} organizes shared prefixes in a radix tree, CacheGen~\cite{liu2024cachegen} and CacheBlend~\cite{yao2025cacheblend} compress or fuse non-prefix KV chunks, and LMCache~\cite{cheng2025lmcache} offloads KV state across host memory and storage. Two recent systems specifically target tool-calling agents: Autellix/Agentix~\cite{luo2025agentix} tracks program progress to eliminate head-of-line blocking, and Continuum~\cite{li2025continuum} pins KV caches with adaptive TTLs across tool pauses. All of these systems keep each workflow on a single model tier and do not optimize heterogeneous model selection or tenant spend budgets.
+
+\subsection{Model Routing, Cascading, and Agent Benchmarks}
+FrugalGPT~\cite{chen2023frugalgpt} showed that cascading queries from cheap to expensive LLMs reduces API spend, while Hybrid LLM~\cite{ding2024hybridllm} and RouteLLM~\cite{ong2025routellm} train query routers to dispatch directly between small and large models. These designs assume stateless single-turn prompts. On multi-turn tool benchmarks such as ReAct~\cite{yao2023react}, Toolformer~\cite{schick2023toolformer}, ToolLLM/ToolBench~\cite{qin2024toolllm}, $\tau$-bench~\cite{yao2024taubench}, and SWE-bench~\cite{jimenez2024swebench}, stateless switching breaks KV locality and causes the cold-prefill penalty analyzed in Sections~\ref{sec:motivation} and~\ref{sec:eval}.
+
+\subsection{Service Orchestration and Lyapunov Control}
+Within services computing, autoscaling and dynamic microservice routing under SLA constraints have been studied across serverless and containerized platforms~\cite{li2023serverless, shi2023autoscaling, quattrocchi2024autoscaling, agarwal2024drl, xie2024pbscaler, bai2024drpc, hu2025timevarying}, and cloud-edge LLM QoS has recently been modeled with diffusion-based multi-agent RL~\cite{yao2025enhancing}. Lyapunov drift-plus-penalty control~\cite{neely2006energy, neely2010stochastic} is widely used to stabilize long-term resource and SLA queues without prior arrival distributions~\cite{huang2025joint, wang2025efficient}. StateRoute applies $C$-additive Lyapunov control to multi-turn agentic workflows by coupling virtual queue shadow prices with a cache-aware multi-tier dynamic program.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison with Representative Prior Systems}
+\label{tab:related}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{System / Work} & \textbf{Multi-Tier Routing} & \textbf{KV-State Aware} & \textbf{Tool-Pause DRAM/Pin} & \textbf{E2E SLA \& Budget} & \textbf{Theory Bounds} \\
+\midrule
+vLLM~\cite{kwon2023vllm} / SGLang~\cite{zheng2024sglang} & $\times$ & $\checkmark$ & Partial & $\times$ & $\times$ \\
+DistServe~\cite{zhong2024distserve} / Mooncake~\cite{qin2025mooncake} & $\times$ & $\checkmark$ & $\checkmark$ & Latency only & $\times$ \\
+GoodServe~\cite{zhao2026goodserve} & $\times$ & Partial & $\times$ & Latency only & $\times$ \\
+FrugalGPT~\cite{chen2023frugalgpt} / RouteLLM~\cite{ong2025routellm} & $\checkmark$ & $\times$ & $\times$ & Cost/Quality & Partial \\
+Continuum~\cite{li2025continuum} / Autellix~\cite{luo2025agentix} & $\times$ & $\checkmark$ & $\checkmark$ & Latency only & $\times$ \\
+Cloud-Edge~\cite{yao2025enhancing, wang2025efficient} & Partial & $\times$ & $\times$ & $\checkmark$ & Partial \\
+\textbf{StateRoute (Ours)} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

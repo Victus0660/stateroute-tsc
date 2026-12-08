@@ -1,0 +1,16 @@
+\section{System Architecture and Implementation}
+\label{sec:impl}
+
+StateRoute runs as an orchestration layer (Fig.~\ref{fig:arch}) in front of standard OpenAI-compatible serving engines such as vLLM~\cite{kwon2023vllm} and SGLang~\cite{zheng2024sglang}, paired with host-memory KV offloading via LMCache~\cite{cheng2025lmcache}. It requires no custom CUDA kernels.
+
+\subsection{Control-Plane Modules and Configuration}
+The implementation consists of four asynchronous Python components:
+\begin{enumerate}
+    \item \emph{Gateway and Session Tracker}: intercepts multi-turn completion calls and records per-workflow context length $L_{i,k}$, elapsed wall-clock time, active model tier, and KV location (HBM, DRAM, or cold).
+    \item \emph{Online Predictors}: estimates turn difficulty $\hat{d}_{i,k}$ (modeled with configurable Gaussian error $\epsilon_d$ in simulation; distilled encoder inference runs in under $3\,$ms) alongside a per-tool Exponentially Weighted Moving Average ($\alpha_{\mathrm{ewma}}{=}0.25$) and rolling 80th-percentile latency estimator updated after each tool return.
+    \item \emph{Lyapunov and Switching-Cost DP Controller}: runs Algorithm~\ref{alg:stateroute} in $0.22$--$0.31\,$ms per turn in pure Python across $1\times$--$4\times$ cluster scale-out (Section~\ref{sec:eval}), updates tenant virtual queues $(Z_u(t), Y_u(t))$, and dispatches requests to heterogeneous model pools. Default settings are $V{=}15.0$, $\lambda_e{=}1.0$, $\omega_y{=}1.6$, horizon $H{=}2$, discount $\gamma_{\mathrm{disc}}{=}0.85$, and HBM/DRAM watermarks of $0.85$ and $0.90$. Parameter choices were checked on a held-out seed ($7$) disjoint from the five evaluation seeds.
+    \item \emph{KV Lifecycle Manager}: sends non-blocking \texttt{PIN}, \texttt{OFF}, or \texttt{EVICT} hints with adaptive TTLs to LMCache sidecars when an agent pauses for a tool call.
+\end{enumerate}
+
+\subsection{Hardware-Calibrated Simulator}
+To study multi-tenant dynamics, ablations, and scale-out across thousands of workflows beyond single-GPU limits, we implemented a discrete-event simulator capturing GQA KV footprints~\cite{ainslie2023gqa}, the linear-plus-quadratic prefill model~\eqref{eq:prefill}, batch decode contention, PCIe HBM$\leftrightarrow$DRAM transfers, and involuntary HBM eviction under memory pressure. As shown in Section~\ref{sec:eval}, fitting~\eqref{eq:prefill} to live NVIDIA Tesla T4 measurements yields $0.08\%$--$4.59\%$ mean absolute percentage error (MAPE).

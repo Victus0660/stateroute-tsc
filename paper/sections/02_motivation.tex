@@ -1,0 +1,25 @@
+\section{Background and Empirical Motivation}
+\label{sec:motivation}
+
+Unlike single-turn chat traces~\cite{wang2024burstgpt}, an agentic workflow runs $K_i$ alternating cycles of LLM generation and external tool execution~\cite{qin2024toolllm, yao2024taubench, jimenez2024swebench}. Every tool call appends API records, search results, or build logs to the conversation history, driving context length $L_{i,k}$ upward from $2\text{K}$ to $16\text{K}$--$32\text{K}+$ tokens before the task completes.
+
+\subsection{The Routing--State Paradox}
+To illustrate how stateless routing interacts with KV caching, Fig.~\ref{fig:motivation}(a) traces an 8-turn workflow whose steps alternate between hard planning/verification turns and easy parsing turns on calibrated 7B SLM and 32B LLM tiers (Qwen2.5 GQA architecture~\cite{qwen2025qwen25, ainslie2023gqa}); Section~\ref{sec:eval} reproduces the same effect directly on an NVIDIA Tesla T4 GPU. Under \texttt{All-LLM (PrefixCache)}, every turn reuses the cached prefix in HBM, resulting in $3.66\,$s of cumulative prefill TTFT over 8 turns at a total cost of $\$0.0291$.
+
+Stateless difficulty routers such as RouteLLM~\cite{ong2025routellm} and Hybrid LLM~\cite{ding2024hybridllm} offload easy turns to the 7B SLM and return hard turns to the 32B LLM. Because KV caches are not portable between models, each switch triggers a cold prefill over the entire accumulated history. Cumulative TTFT climbs $2.62\times$ to $9.57\,$s, and total cost rises $66\%$ to $\$0.0484$ due to repeated prefill work. Sequential cascades such as FrugalGPT~\cite{chen2023frugalgpt} suffer even worse TTFT inflation ($13.13\,$s, $3.59\times$) because hard turns pay for an SLM probe before escalating to the LLM.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/fig2_motivating_paradox.pdf}
+\caption{Motivating analysis on calibrated 7B/32B tiers. (a) Cumulative prefill TTFT across an 8-turn alternating-difficulty workflow, showing cold-prefill inflation under stateless routing and cascading. (b) Optimal post-turn KV lifecycle regime on Large-32B (12K context) as a function of next-turn same-tier return probability $p_{\mathrm{stay}}$ and tool pause duration $\tau^{\mathrm{tool}}$.}
+\label{fig:motivation}
+\end{figure*}
+
+\subsection{KV-Cache Decisions During Tool Pauses}
+External tools have wide latency distributions, ranging from under $0.3\,$s for internal database reads to over $5\,$s for code sandboxes. Fig.~\ref{fig:motivation}(b) plots the lowest-cost KV action for a 12K-token context on Large-32B across return probability $p_{\mathrm{stay}}$ and tool pause duration $\tau^{\mathrm{tool}}$. Three distinct regions appear:
+\begin{enumerate}
+    \item \texttt{Pin-HBM} is preferable when tool pauses are short ($\tau^{\mathrm{tool}} \lesssim 1.5\,$s), where HBM holding cost stays below PCIe transfer overhead.
+    \item \texttt{Offload-DRAM} (as in LMCache~\cite{cheng2025lmcache}) wins for longer pauses ($\tau^{\mathrm{tool}} > 1.5\,$s) whenever the next turn is likely to remain on the same tier ($p_{\mathrm{stay}} > 0.14$). Moving KV state to host memory frees GPU HBM for other tenants while restoring far faster than recomputing the full prefix.
+    \item \texttt{Evict} is optimal when $p_{\mathrm{stay}}$ is low, avoiding wasted HBM occupancy or PCIe traffic on cache state that a tier switch will discard anyway.
+\end{enumerate}
+Because the right KV action depends on the next turn's model choice, and the right model choice depends on where the KV state resides, routing and KV lifecycle control must be decided jointly.

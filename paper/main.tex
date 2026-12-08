@@ -1,0 +1,64 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+
+\title{State-Aware Multi-Tier Orchestration for Agentic LLM Services under End-to-End SLA and Budget Constraints}
+
+\author{Yi-Chun~Teng%
+\thanks{Manuscript received December 8, 2026.}%
+\thanks{Yi-Chun Teng is with the Department of Opto-Electronic Engineering, National Dong Hwa University, Hualien 974301, Taiwan (e-mail: victus0110@gmail.com).}}
+
+\markboth{IEEE TRANSACTIONS ON SERVICES COMPUTING,~Vol.~XX, No.~X, Month~2026}%
+{Teng: State-Aware Multi-Tier Orchestration for Agentic LLM Services}
+
+\maketitle
+
+\begin{abstract}
+Enterprise large language model (LLM) deployments run multi-turn agentic workflows alternating LLM generation with external tool calls under latency, quality, and budget constraints. Two prevailing designs conflict on these workloads. Stateless routers dispatch turns between small and large models to lower compute cost, but switching models invalidates the accumulated key-value (KV) cache and triggers repeated full-context prefills. Single-model serving engines retain KV prefixes across tool pauses, yet binding every turn to a large model inflates spend and ties up GPU memory during slow external calls. This paper proposes StateRoute, a state-aware multi-tier orchestrator that jointly selects the model tier, manages KV placement across GPU memory and host DRAM during pauses, and orders requests by slack. The offline problem is proved weakly NP-hard, and an online controller pairing Lyapunov virtual queues with switching-cost dynamic programming is analyzed under an additive-approximation framework. Across five-seed multi-tenant evaluations, StateRoute raises net utility by 25.1 percent over stateless routing and 2.51 times over prefix-cached single-model serving, lowers cost per successful workflow by 18.5 to 31.9 percent, lifts budget compliance from 33.3 to 73.3 percent, and cuts cumulative time-to-first-token by 47.6 to 61.4 percent on an NVIDIA Tesla T4 GPU.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agentic LLM services, service orchestration, heterogeneous model routing, KV-cache lifecycle management, Lyapunov optimization, service level agreements.
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_motivation}
+\input{sections/03_system_model}
+\input{sections/04_algorithm_theory}
+\input{sections/05_implementation}
+\input{sections/06_evaluation}
+\input{sections/07_related_work}
+\input{sections/08_conclusion}
+
+\section*{Data and Code Availability}
+The complete StateRoute prototype, hardware-calibrated discrete-event simulator, Google Colab GPU measurement notebooks, and LaTeX reproduction scripts are publicly archived at \url{https://github.com/Victus0660/stateroute-tsc} (permanent Zenodo DOI will be provided upon acceptance).
+
+\section*{Competing Interests}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\begin{IEEEbiographynophoto}{Yi-Chun Teng}
+is currently pursuing the B.S. degree in the Department of Opto-Electronic Engineering at National Dong Hwa University (NDHU), Hualien, Taiwan (expected graduation January 2027), following prior undergraduate study in the Department of Computer Science at the University of Taipei, Taipei, Taiwan (2020--2023). He has industry experience as a full-stack software engineer at Fradox Global Co., Ltd., and is the first author of international conference papers including ECICE 2026 (co-sponsored by the IEEE Tainan Section Sensors Council) on on-device edge LLM sensor anomaly diagnosis and OPTIC 2026 on optoelectronic device simulation. He is also the creator of open-source web applications on GitHub. His research interests include agentic large language model serving systems, cloud--edge service orchestration, resource-efficient inference, and full-stack software engineering.
+\end{IEEEbiographynophoto}
+
+\end{document}

@@ -1,0 +1,102 @@
+\section{Theoretical Analysis and Online Orchestration}
+\label{sec:theory}
+
+\subsection{Computational Complexity}
+\begin{theorem}[Weak NP-Hardness]
+\label{thm:nphard}
+Problem $\mathcal{P}1$ is NP-hard even for a single slot, a single model tier ($M{=}1$), workflows with two turns, deterministic and fully known inputs, and a single binding HBM capacity constraint.
+\end{theorem}
+\begin{proof}
+We reduce from 0/1 \textsc{Knapsack}~\cite{garey1979computers,kellerer2004knapsack}. Given items $i{=}1,\dots,N$ with sizes $s_i$, values $v_i$, and capacity $W$, create one workflow per item with $K_i{=}2$, one tier, and a tool pause after turn~1. Choose the context length so that $\kappa L_i = s_i$, the revenue $R_i = v_i$, and all prices equal zero, so cost plays no role. Choose the deadline $D_i$ strictly between the makespan under $c_{i,1}{=}\mathrm{PIN}$ and the makespan under $c_{i,1}\in\{\mathrm{OFF},\mathrm{EVICT}\}$; the gap is at least $\kappa L_i/B^{\mathrm{PCIe}}>0$ (restore) or the cold-prefill gap (evict). Hence workflow $i$ earns $R_i$ if and only if it is pinned. Constraint (C3) with $C^{\mathrm{HBM}}=W$ becomes $\sum_i s_i x_i\le W$ for $x_i=\mathbb{I}(c_{i,1}{=}\mathrm{PIN})$, and the objective is $\sum_i v_i x_i$. The reduction is polynomial, and a solution of value $\ge V$ exists in $\mathcal{P}1$ iff one exists for the Knapsack instance.
+\end{proof}
+Theorem~\ref{thm:nphard} establishes weak NP-hardness. We conjecture that the multi-tier problem with cross-tier switching costs is strongly NP-hard (as it embeds a multiple-choice multidimensional knapsack), but we leave that proof open.
+
+\subsection{Lyapunov Drift-Plus-Penalty Decomposition}
+Following stochastic network optimization~\cite{neely2010stochastic,neely2006energy}, we enforce the long-term constraints (C1)--(C2) with two virtual queues per tenant, initialized at zero:
+\begin{align}
+Z_u(t+1) &= \max\bigl(Z_u(t) + E_u(t) - \bar{B}_u,\; 0\bigr), \\
+Y_u(t+1) &= \max\bigl(Y_u(t) + v_u(t) - \bar{\delta}_u,\; 0\bigr).
+\end{align}
+Let $\mathcal{L}(\boldsymbol{\Theta}(t)) = \frac{1}{2}\sum_u (Z_u(t)^2 + \omega_y Y_u(t)^2)$ with $\omega_y>0$, and let $\Delta(\boldsymbol{\Theta}(t)) = \mathbb{E}[\mathcal{L}(\boldsymbol{\Theta}(t+1)) - \mathcal{L}(\boldsymbol{\Theta}(t)) \mid \boldsymbol{\Theta}(t)]$. We assume that every workflow admitted in slot $t$ completes within the slot, so that $E_u(t)$ and $v_u(t)$ are functions of the slot-$t$ decisions and arrivals, and that $0\le E_u(t)\le E^{\max}_u$, $0\le v_u(t)\le v^{\max}_u$.
+\begin{lemma}[Drift-Plus-Penalty Bound]
+\label{lem:dpp}
+For every slot and every feasible action,
+\begin{equation}
+\begin{aligned}
+&\Delta(\boldsymbol{\Theta}(t)) - V\mathbb{E}[U(t) \mid \boldsymbol{\Theta}(t)] \le B - V\mathbb{E}[U(t) \mid \boldsymbol{\Theta}(t)] \\
+&\quad + \sum_{u \in \mathcal{U}} Z_u(t)\mathbb{E}\bigl[E_u(t)-\bar{B}_u \mid \boldsymbol{\Theta}(t)\bigr] \\
+&\quad + \sum_{u \in \mathcal{U}} \omega_y Y_u(t)\mathbb{E}\bigl[v_u(t)-\bar{\delta}_u \mid \boldsymbol{\Theta}(t)\bigr],
+\end{aligned}
+\label{eq:dpp}
+\end{equation}
+where $B = \frac{1}{2}\sum_u \bigl(\max(E^{\max}_u, \bar{B}_u)^2 + \omega_y \max(v^{\max}_u, \bar{\delta}_u)^2\bigr)$.
+\end{lemma}
+\begin{proof}
+For $a\ge 0$, $(\max(a+b-c,0))^2\le a^2+(b-c)^2+2a(b-c)$. Apply it to $Z_u$ and $Y_u$, halve, sum over $u$, take conditional expectation, and bound $(b-c)^2\le\max(b,c)^2$. Subtract $V\mathbb{E}[U(t)\mid\boldsymbol{\Theta}(t)]$.
+\end{proof}
+
+\subsection{Cache-Aware Switching-Cost Dynamic Programming}
+Minimizing the right-hand side of~\eqref{eq:dpp} separates, per workflow turn, into a shadow-priced problem with budget price $\phi_u(t)=V\lambda_e+Z_u(t)$ and SLA-risk weight $\psi_u(t)=VR_i+\omega_y Y_u(t)$. At turn $k$ with history $(m_{i,k-1},c_{i,k-1})$, remaining slack, and cumulative log-quality, \texttt{StateRoute-Opt} (Algorithm~\ref{alg:stateroute}) solves an $H$-step Bellman recursion over $(m_{\mathrm{prev}}, s_{\mathrm{prev}})$:
+\begin{equation}
+\begin{aligned}
+J_h(m_{\mathrm{prev}}, s_{\mathrm{prev}}) &= \min_{\substack{m \in \mathcal{M}, \\ c \in \mathcal{C}_{\mathrm{feas}}(m)}} \Bigl\{ \phi_u(t)\hat{e}_{i,k+h} \\
+&\quad + \psi_u(t)\hat{r}_{i,k+h} + \gamma_{\mathrm{disc}} J_{h+1}(m, c) \Bigr\},
+\end{aligned}
+\label{eq:bellman}
+\end{equation}
+where $\hat{e}$ is the predicted cost from Section~\ref{sec:model} and $\hat{r}\in[0,1]$ is a smooth surrogate of the SLA-violation indicator: $\hat{r} = 1-(1-\hat{r}^{\mathrm{lat}}/\max(1,\rho/2))(1-\hat{r}^{\mathrm{qual}})$, with sigmoid latency-margin and quality-margin terms and $\rho$ the number of remaining turns. Candidates that would push a tier's HBM (DRAM) utilization above a watermark are excluded for $\mathrm{PIN}$ ($\mathrm{OFF}$), which handles (C3) heuristically. The priority is $\pi_{i,k} = (1+0.5Y_u(t))/\max(\epsilon_s, S_{i,k}/\hat{K}^{\mathrm{rem}}_{i,k})$ with $S_{i,k}$ the remaining slack.
+
+\begin{algorithm}[t]
+\caption{\texttt{StateRoute-Opt}: Online State-Aware Multi-Tier Orchestration}
+\label{alg:stateroute}
+\begin{algorithmic}[1]
+\STATE Initialize $Z_u(0)\leftarrow 0$, $Y_u(0)\leftarrow 0$ for all $u$.
+\FOR{each slot $t = 0, 1, \dots$}
+    \FOR{each ready workflow turn $(i, k)$ of tenant $u$}
+        \STATE Predict $\hat{d}_{i,k}$ and $\hat{\tau}^{\mathrm{tool}}_{i,k}$.
+        \STATE $\phi_u\leftarrow V\lambda_e+Z_u(t)$, $\psi_u\leftarrow VR_i+\omega_y Y_u(t)$.
+        \STATE Determine $\mathcal{C}_{\mathrm{feas}}(m)$ from HBM/DRAM watermarks.
+        \STATE Solve the $H$-step DP~\eqref{eq:bellman} for $(m^*_{i,k}, c^*_{i,k})$.
+        \STATE Enqueue the turn on tier $m^*_{i,k}$ with priority $\pi_{i,k}$.
+        \STATE After the tool returns, update the latency estimator with $\tau^{\mathrm{tool}}_{i,k}$.
+    \ENDFOR
+    \STATE Update $Z_u(t+1)$, $Y_u(t+1)$ for all $u$.
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Performance Guarantees}
+The per-slot problem solved by Algorithm~\ref{alg:stateroute} is \emph{not} the exact minimizer of~\eqref{eq:dpp}: it uses a smooth surrogate $\hat{r}$, a truncated horizon $H$, per-workflow decomposition, and watermark handling of (C3). We therefore state the guarantees with an additive-approximation constant, following the $C$-additive framework of~\cite{neely2010stochastic}.
+\begin{definition}[$C$-Additive Policy]
+A policy is $C$-additive if, for every slot and every $\boldsymbol{\Theta}(t)$, the value of the right-hand side of~\eqref{eq:dpp} (excluding $B$) that it attains is at most $C$ above its infimum over all feasible actions.
+\end{definition}
+\begin{theorem}[{$[O(1/V), O(V)]$ Trade-Off for a $C$-Additive Policy}]
+\label{thm:lyapunov}
+Assume i.i.d.\ arrivals, boundedness as above, $U(t)\le U_{\max}$, and Slater's condition: a stationary randomized policy $\pi^{\mathrm{stat}}$ with $\mathbb{E}[E_u]\le\bar{B}_u-\epsilon_0$, $\mathbb{E}[v_u]\le\bar{\delta}_u-\epsilon_0$ for all $u$ and expected utility $U^{\mathrm{stat}}$. For a $C$-additive policy,
+\begin{align}
+&\liminf_{T\to\infty} \frac{1}{T}\sum_{t=0}^{T-1}\mathbb{E}[U(t)] \ge U^* - \frac{B+C}{V}, \\
+&\limsup_{T\to\infty} \frac{1}{T}\sum_{t=0}^{T-1}\sum_{u}\mathbb{E}\bigl[Z_u(t) + \omega_y Y_u(t)\bigr] \nonumber \\
+&\qquad\qquad \le \frac{B + C + V(U_{\max} - U^{\mathrm{stat}})}{\epsilon_0}.
+\end{align}
+Consequently, the virtual queues are mean-rate stable and (C1)--(C2) hold.
+\end{theorem}
+\begin{proof}
+Let $\pi^\delta$ be a stationary policy attaining utility $\ge U^*-\delta$ with $\mathbb{E}[E_u]\le\bar{B}_u$, $\mathbb{E}[v_u]\le\bar{\delta}_u$ (which exists by definition of $U^*$). Since the policy is $C$-additive, its expected drift-plus-penalty expression is at most that of $\pi^\delta$ plus $C$, and that of $\pi^\delta$ is $\le -V(U^*-\delta)$ because its constraint terms are non-positive in expectation and independent of $\boldsymbol{\Theta}(t)$. Hence $\Delta(\boldsymbol{\Theta}(t))-V\mathbb{E}[U(t)\mid\boldsymbol{\Theta}(t)]\le B+C-V(U^*-\delta)$. Summing over $t<T$, using $\mathcal{L}\ge 0$ and $\mathcal{L}(\boldsymbol{\Theta}(0))=0$, dividing by $VT$, and letting $\delta\to 0$ yields the first bound. For the second, compare with $\pi^{\mathrm{stat}}$: the expected expression is $\le -VU^{\mathrm{stat}}-\epsilon_0\sum_u(Z_u+\omega_y Y_u)$, so $\Delta-V\mathbb{E}[U]\le B+C-VU^{\mathrm{stat}}-\epsilon_0\sum_u(Z_u+\omega_y Y_u)$. Summing over $t$, applying $\mathbb{E}[U(t)]\le U_{\max}$ and $\mathcal{L}\ge 0$, and dividing by $\epsilon_0 T$ yields the second bound. Bounded time-average backlog implies $\mathbb{E}\|\boldsymbol{\Theta}(T)\|_1/T\to 0$, so (C1)--(C2) hold.
+\end{proof}
+The theorem is conditional on $C<\infty$: we assume, rather than analytically bound, the surrogate and truncation error. Section~\ref{sec:eval} reports empirical behavior, including finite-horizon tight-budget regimes where the queues deviate from the asymptotic $O(V)$ scaling.
+
+\begin{theorem}[Per-Turn Complexity]
+\label{thm:complexity}
+With $M$ tiers, three KV actions, horizon $H$, and $N_{\mathrm{act}}$ active workflows, \texttt{StateRoute-Opt} runs in $O(HM^2+\log N_{\mathrm{act}})$ time per turn and $O(M)$ space.
+\end{theorem}
+\begin{proof}
+Each DP stage has $3M$ states and, per state, at most $3M$ transitions, i.e., $9M^2=O(M^2)$ work per stage and $O(HM^2)$ over $H$ stages; priority-queue insertion costs $O(\log N_{\mathrm{act}})$. Only the $3M = O(M)$ current-stage values are stored.
+\end{proof}
+
+\begin{theorem}[Robustness to Prediction Error]
+\label{thm:robustness}
+Suppose the per-slot objective is Lipschitz in the predicted difficulty and tool latency with constants $L_d$ and $L_\tau$, and predictions satisfy $|\hat{d}-d|\le\epsilon_d$, $|\hat{\tau}-\tau|\le\epsilon_\tau$. If the policy is $C$-additive under exact predictions, it is $(C+C_{\mathrm{err}})$-additive under the predictions, with $C_{\mathrm{err}}=2(L_d\epsilon_d+L_\tau\epsilon_\tau)$, and Theorem~\ref{thm:lyapunov} holds with $C$ replaced by $C+C_{\mathrm{err}}$.
+\end{theorem}
+\begin{proof}
+Let $f$ and $\hat{f}$ denote the true and predicted objectives, so $|f-\hat{f}|\le L_d\epsilon_d+L_\tau\epsilon_\tau$ pointwise. If $\hat{a}$ minimizes $\hat{f}$ and $a^*$ minimizes $f$, then $f(\hat{a})\le\hat{f}(\hat{a})+\varepsilon\le\hat{f}(a^*)+\varepsilon\le f(a^*)+2\varepsilon$ with $\varepsilon=L_d\epsilon_d+L_\tau\epsilon_\tau$.
+\end{proof}

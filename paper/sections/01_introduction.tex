@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:intro}
+
+Production deployments of large language models (LLMs) are moving beyond single-turn chat endpoints toward multi-turn agentic services~\cite{yao2025enhancing, yao2023react, schick2023toolformer, qin2024toolllm}. In settings such as incident response, stateful customer support~\cite{yao2024taubench}, and repository-level coding assistants~\cite{jimenez2024swebench}, a single user request unfolds as a multi-step service composition that alternates LLM inference with external tool and Model Context Protocol (MCP) calls, including database queries, REST APIs, web retrieval, and code sandboxes.
+
+Operating these workloads across multiple tenants requires meeting three coupled Service Level Agreement (SLA) targets at once: end-to-end workflow completion deadline, cumulative task reliability, and long-term tenant spend. Existing work addresses pieces of this problem from two separate angles.
+
+First, state-aware serving engines~\cite{yu2022orca, kwon2023vllm, zheng2024sglang, zhong2024distserve, qin2025mooncake, cheng2025lmcache, zhao2026goodserve} focus on single-model efficiency through paged KV memory, prefix trees, prefill-decode disaggregation, and host-DRAM KV offloading. Recent agent schedulers extend these ideas to tool-interleaved programs via progress-based preemption (Autellix/Agentix~\cite{luo2025agentix}) or adaptive Time-to-Live (TTL) KV pinning during tool pauses (Continuum~\cite{li2025continuum}). Because these engines assign an entire workflow to one large model, routine intermediate turns such as JSON formatting or status parsing still consume top-tier GPU compute, which pushes tenant spend past budget limits.
+
+Second, heterogeneous routers and model cascades~\cite{chen2023frugalgpt, ding2024hybridllm, ong2025routellm} cut inference cost by sending easier queries to Small Language Models (SLMs) and reserving Large Language Models (LLMs) for harder prompts. These methods treat each query as stateless and independent, without tracking cross-turn KV-cache locality.
+
+Combining both perspectives exposes what we call the \textbf{Routing--State Paradox}. Because KV tensors depend on a model's weights and Grouped-Query Attention layout~\cite{ainslie2023gqa}, diverting an easy turn from a warm large model to a small model forces a full cold prefill on the small model and leaves the large model's cached prefix vulnerable to eviction under GPU memory pressure. When a later reasoning turn returns to the large model, the system pays a second full-context prefill. Across multi-turn workflows, this back-and-forth inflates cumulative Time-to-First-Token (TTFT) by $1.9\times$ to $2.6\times$ and can erase the expected cost savings of routing. Holding KV caches in GPU High Bandwidth Memory (HBM) across slow tool calls ($3$--$8\,$s) creates the opposite bottleneck by starving concurrent tenants of memory.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/fig1_architecture.pdf}
+\caption{Architecture of \textbf{StateRoute}. The gateway tracks per-workflow context length and KV residency, online estimators predict step difficulty and tool pause latency, Lyapunov virtual queues price tenant budget and SLA violations, and \texttt{StateRoute-Opt} outputs the model tier, KV lifecycle action (\texttt{PIN}, \texttt{OFFLOAD}, or \texttt{EVICT}), and slack priority.}
+\label{fig:arch}
+\end{figure*}
+
+To handle model selection and KV-cache state together, this paper introduces \textbf{StateRoute} (Fig.~\ref{fig:arch}), a state-aware multi-tier orchestrator for multi-tenant agentic LLM services. Specifically, the paper makes three contributions:
+\begin{enumerate}
+    \item We measure the Routing--State Paradox both analytically and on an NVIDIA Tesla T4 GPU, then formulate the joint model-tier routing, hierarchical KV-cache placement (Pin-HBM, Offload-DRAM, Evict), and slack-priority scheduling problem ($\mathcal{P}1$). We prove that offline $\mathcal{P}1$ is weakly NP-hard via reduction from 0/1 \textsc{Knapsack} (Theorem~\ref{thm:nphard}).
+    \item We develop \texttt{StateRoute-Opt}, a two-level online controller pairing Lyapunov drift-plus-penalty virtual queues~\cite{neely2010stochastic} with an $O(HM^2 + \log N_{\mathrm{act}})$ lookahead switching-cost dynamic program (Theorem~\ref{thm:complexity}). Using Neely's $C$-additive approximation framework, we prove conditional $[O(1/V), O(V)]$ utility--backlog bounds (Theorem~\ref{thm:lyapunov}) and linear sensitivity to bounded difficulty and tool-latency prediction errors (Theorem~\ref{thm:robustness}).
+    \item We calibrate the prefill and offload latency equations against live Qwen2.5 weights~\cite{qwen2025qwen25} ($0.08\%$--$4.59\%$ MAPE; $47.6\%$--$61.4\%$ lower live cumulative TTFT) and evaluate StateRoute across five-seed multi-tenant, per-workload, scale-out, and T4-calibrated benchmarks against seven baselines. StateRoute achieves $25.1\%$ higher net utility than stateless routing and $2.51\times$ higher net utility than prefix-cached single-model serving, while lowering cost per successful workflow by $18.5\%$--$31.9\%$ and lifting tenant budget compliance from $33.3\%$ to $73.3\%$.
+\end{enumerate}

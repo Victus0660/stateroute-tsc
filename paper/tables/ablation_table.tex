@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Ablation under a tight-budget regime (budget scale 0.6, 3 seeds, mean$\pm$std). Overspend is the worst tenant's average per-slot cost divided by its budget.}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{SLA (\%)} & \textbf{Utility (\$)} & \textbf{Overspend ($\times$)} \\
+\midrule
+StateRoute (full) & 89.6$\pm$0.9 & 17.21$\pm$0.28 & 2.07$\pm$0.08 \\
+w/o Cache-Aware DP & 84.5$\pm$0.5 & 10.44$\pm$0.57 & 2.54$\pm$0.17 \\
+w/o DRAM Offload & 89.4$\pm$1.1 & 15.31$\pm$0.30 & 2.28$\pm$0.07 \\
+w/o Tool Predictor & 89.6$\pm$0.9 & 16.33$\pm$0.16 & 2.14$\pm$0.08 \\
+w/o Lyapunov Queues & 89.1$\pm$1.0 & 17.76$\pm$0.40 & 2.08$\pm$0.08 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

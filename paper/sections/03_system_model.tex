@@ -1,0 +1,67 @@
+﻿\section{System Model and Problem Formulation}
+\label{sec:model}
+
+We consider a multi-tenant agentic LLM serving platform operating over discrete decision slots $t \in \{0, 1, \dots, T-1\}$. The system serves tenants $u \in \mathcal{U} = \{1,\dots,U\}$ over a pool of $M$ heterogeneous LLM/SLM tiers $\mathcal{M} = \{1,\dots,M\}$ ordered by increasing capability and inference cost, integrated with external tool/MCP microservices. Key notations are summarized in Table~\ref{tab:notations}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Key Notations}
+\label{tab:notations}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition} \\
+\midrule
+$\mathcal{U}, \mathcal{M}$ & Set of tenants ($U$) and heterogeneous model tiers ($M$) \\
+$i \in \mathcal{I}(t), K_i$ & Workflow $i$ arriving in slot $t$ with $K_i$ turns \\
+$L_{i,k}, O_{i,k}$ & Context length and generated tokens at turn $k$ \\
+$\Delta^{\mathrm{tool}}_{i,k}, \tau^{\mathrm{tool}}_{i,k}$ & Tool payload tokens and execution latency after turn $k$ \\
+$d_{i,k}, q(d_{i,k}, m)$ & Step difficulty and expected reliability on tier $m$ \\
+$m_{i,k} \in \mathcal{M}$ & Decision: model tier assigned to turn $k$ \\
+$c_{i,k} \in \mathcal{C}$ & Decision: post-turn KV action $\{\mathrm{PIN}, \mathrm{OFF}, \mathrm{EVICT}\}$ \\
+$\kappa_m, B^{\mathrm{PCIe}}_m$ & KV bytes/token and HBM$\leftrightarrow$DRAM PCIe bandwidth \\
+$D_i, Q_i, R_i$ & Workflow deadline SLA, quality floor, and SLA revenue \\
+$\bar{B}_u, \bar{\delta}_u$ & Tenant $u$'s long-term budget cap and SLA violation cap \\
+$Z_u(t), Y_u(t)$ & Lyapunov virtual queues for budget deficit and SLA debt \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Stateful Context Accumulation and Prefill Regimes}
+For workflow $i$ belonging to tenant $u(i) \in \mathcal{U}$, context grows across turns as $L_{i,k} = L_{i,k-1} + \Delta^{\mathrm{new}}_{i,k}$, where $\Delta^{\mathrm{new}}_{i,k} = O_{i,k-1} + \Delta^{\mathrm{tool}}_{i,k-1}$ for $k \ge 2$ and $\Delta^{\mathrm{new}}_{i,1} = L_{i,1}$. Let $I^{\mathrm{hit}}_{i,k} = \mathbb{I}(k > 1 \land m_{i,k} = m_{i,k-1})$ denote cross-turn model affinity, and define the incremental suffix prefill time on tier $m = m_{i,k}$ as $T^{\mathrm{inc}}_{i,k} \triangleq \alpha_m \Delta^{\mathrm{new}}_{i,k} + \gamma_m \Delta^{\mathrm{new}}_{i,k} L_{i,k} + \beta_m$. The prefill latency $T^{\mathrm{pref}}_{i,k}$ obeys three regimes:
+\begin{equation}
+T^{\mathrm{pref}}_{i,k} =
+\begin{cases}
+T^{\mathrm{inc}}_{i,k}, & I^{\mathrm{hit}}_{i,k}{=}1,\; c_{i,k-1}{=}\mathrm{PIN}, \\[4pt]
+\dfrac{\kappa_m L_{i,k-1}}{B^{\mathrm{PCIe}}_m} + T^{\mathrm{inc}}_{i,k}, & I^{\mathrm{hit}}_{i,k}{=}1,\; c_{i,k-1}{=}\mathrm{OFF}, \\[6pt]
+\alpha_m L_{i,k} + \gamma_m L_{i,k}^2 + \beta_m, & \text{otherwise (Cold)}.
+\end{cases}
+\label{eq:prefill}
+\end{equation}
+Decode latency under active concurrency $\rho_m(t)$ is $T^{\mathrm{dec}}_{i,k} = \eta_{m,0}(1 + \xi_m \max(0, \rho_m(t)-\rho^*_m)) O_{i,k}$. Including queueing wait $T^{\mathrm{wait}}_{i,k}$ and tool pauses, end-to-end makespan is
+\begin{equation}
+\begin{aligned}
+T^{\mathrm{e2e}}_i &= \sum_{k=1}^{K_i} \bigl(T^{\mathrm{wait}}_{i,k} + T^{\mathrm{pref}}_{i,k} + T^{\mathrm{dec}}_{i,k}\bigr) \\
+&\quad + \sum_{k=1}^{K_i-1} \tau^{\mathrm{tool}}_{i,k}.
+\end{aligned}
+\end{equation}
+
+\subsection{Quality, Cost, and Stochastic Optimization Problem ($\mathcal{P}1$)}
+Cumulative workflow reliability is $\mathcal{Q}_i = \prod_{k=1}^{K_i} q(d_{i,k}, m_{i,k})$. Workflow $i$ violates its SLA ($\mathbb{I}^{\mathrm{viol}}_i = 1$) if $T^{\mathrm{e2e}}_i > D_i$ or $\mathcal{Q}_i < Q_i$. Turn $k$ incurs monetary/compute cost
+\begin{equation}
+\begin{aligned}
+e_{i,k} &= p^{\mathrm{pref}}_m \tilde{L}_{i,k} + p^{\mathrm{dec}}_m O_{i,k} \\
+&\quad + p^{\mathrm{mem}}_m \kappa_m L^{\mathrm{end}}_{i,k} \tau^{\mathrm{tool}}_{i,k}\,\mathbb{I}(c_{i,k}{=}\mathrm{PIN}) \\
+&\quad + p^{\mathrm{off}}_m \kappa_m L^{\mathrm{end}}_{i,k}\,\mathbb{I}(c_{i,k}{=}\mathrm{OFF}),
+\end{aligned}
+\end{equation}
+where $L^{\mathrm{end}}_{i,k} = L_{i,k} + O_{i,k}$ is the context held after turn $k$, and $\tilde{L}_{i,k} = \Delta^{\mathrm{new}}_{i,k}$ on cache hit and $L_{i,k}$ on cold prefill. The parameters $p^{\mathrm{pref}}_m, p^{\mathrm{dec}}_m, p^{\mathrm{mem}}_m, p^{\mathrm{off}}_m$ are per-token and per-byte-second prices of tier $m$. Letting $E_u(t) = \sum_{i \in \mathcal{I}_u(t)} \sum_k e_{i,k}$ and $v_u(t)$ be tenant $u$'s slot violation rate, we maximize time-average net utility $U(t) = \sum_u \sum_{i \in \mathcal{I}_u(t)} [R_i (1 - \mathbb{I}^{\mathrm{viol}}_i) - \lambda_e \sum_k e_{i,k}]$:
+\begin{align}
+(\mathcal{P}1): \quad & \max_{\{\mathbf{m}(t), \mathbf{c}(t), \boldsymbol{\pi}(t)\}} \liminf_{T \to \infty} \frac{1}{T} \sum_{t=0}^{T-1} \mathbb{E}[U(t)] \label{eq:p1_obj} \\
+\text{s.t.} \quad & \limsup_{T \to \infty} \frac{1}{T} \sum_{t=0}^{T-1} \mathbb{E}[E_u(t)] \le \bar{B}_u, \quad \forall u \in \mathcal{U}, \tag{C1} \\
+& \limsup_{T \to \infty} \frac{1}{T} \sum_{t=0}^{T-1} \mathbb{E}[v_u(t)] \le \bar{\delta}_u, \quad \forall u \in \mathcal{U}, \tag{C2} \\
+& \sum_{i \in \mathcal{A}_m(t) \cup \mathcal{P}_m(t)} \kappa_m L_i(t) \le C^{\mathrm{HBM}}_m, \quad \forall m \in \mathcal{M}, \nonumber \\
+& \sum_{i \in \mathcal{O}_m(t)} \kappa_m L_i(t) \le C^{\mathrm{DRAM}}_m, \quad \forall m \in \mathcal{M}, \tag{C3} \\
+& m_{i,k} \in \mathcal{M}, \quad c_{i,k} \in \{\mathrm{PIN}, \mathrm{OFF}, \mathrm{EVICT}\}, \quad \forall i, k. \tag{C4}
+\end{align}

@@ -1,0 +1,268 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "slm_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "llm_model": "Qwen/Qwen2.5-3B-Instruct",
+  "pcie_h2d_gbps": 11.48,
+  "pcie_d2h_gbps": 12.19,
+  "prefill_calibration": [
+    {
+      "tier": "SLM",
+      "approx_tokens": 512,
+      "cold_ttft_s": 0.05214320300001418,
+      "warm_ttft_s": 0.08821475499996723,
+      "dram_restore_ttft_s": 0.05228238099999771,
+      "kv_size_mb": 6.0,
+      "decode_s": 1.5751757059999818,
+      "chunks": 48
+    },
+    {
+      "tier": "SLM",
+      "approx_tokens": 1024,
+      "cold_ttft_s": 0.06692926899995655,
+      "warm_ttft_s": 0.041350296000018716,
+      "dram_restore_ttft_s": 0.06272965800002339,
+      "kv_size_mb": 12.0,
+      "decode_s": 1.2099493510000343,
+      "chunks": 48
+    },
+    {
+      "tier": "SLM",
+      "approx_tokens": 2048,
+      "cold_ttft_s": 0.1382553859999689,
+      "warm_ttft_s": 0.03126083799998014,
+      "dram_restore_ttft_s": 0.04390096499997753,
+      "kv_size_mb": 24.0,
+      "decode_s": 1.0939400839999962,
+      "chunks": 48
+    },
+    {
+      "tier": "SLM",
+      "approx_tokens": 4096,
+      "cold_ttft_s": 0.311353706000034,
+      "warm_ttft_s": 0.04217916699997204,
+      "dram_restore_ttft_s": 0.05722617600002877,
+      "kv_size_mb": 48.0,
+      "decode_s": 1.0937259860000381,
+      "chunks": 48
+    },
+    {
+      "tier": "LLM",
+      "approx_tokens": 512,
+      "cold_ttft_s": 0.21021601600000395,
+      "warm_ttft_s": 0.0743797769999901,
+      "dram_restore_ttft_s": 0.06892931599998064,
+      "kv_size_mb": 18.0,
+      "decode_s": 1.639250918000016,
+      "chunks": 48
+    },
+    {
+      "tier": "LLM",
+      "approx_tokens": 1024,
+      "cold_ttft_s": 0.398290907000046,
+      "warm_ttft_s": 0.07728265099996179,
+      "dram_restore_ttft_s": 0.07675161100002015,
+      "kv_size_mb": 36.0,
+      "decode_s": 1.6845611580000082,
+      "chunks": 48
+    },
+    {
+      "tier": "LLM",
+      "approx_tokens": 2048,
+      "cold_ttft_s": 0.8212914029999752,
+      "warm_ttft_s": 0.08461602800002765,
+      "dram_restore_ttft_s": 0.10481904099998474,
+      "kv_size_mb": 72.0,
+      "decode_s": 2.121522526000035,
+      "chunks": 48
+    },
+    {
+      "tier": "LLM",
+      "approx_tokens": 4096,
+      "cold_ttft_s": 1.8433809030000248,
+      "warm_ttft_s": 0.11690330699997276,
+      "dram_restore_ttft_s": 0.15151064700000916,
+      "kv_size_mb": 144.0,
+      "decode_s": 2.0805883989999643,
+      "chunks": 48
+    }
+  ],
+  "paradox_experiment": {
+    "All-LLM (PrefixCache)": [
+      {
+        "turn": 1,
+        "tier": "LLM",
+        "ttft_s": 0.40630919800003085,
+        "total_s": 2.1103237380000337,
+        "cum_ttft_s": 0.40630919800003085
+      },
+      {
+        "turn": 2,
+        "tier": "LLM",
+        "ttft_s": 0.250614397999982,
+        "total_s": 2.0168872890000102,
+        "cum_ttft_s": 0.6569235960000128
+      },
+      {
+        "turn": 3,
+        "tier": "LLM",
+        "ttft_s": 0.26038577200000645,
+        "total_s": 2.2889247759999876,
+        "cum_ttft_s": 0.9173093680000193
+      },
+      {
+        "turn": 4,
+        "tier": "LLM",
+        "ttft_s": 0.2724522890000003,
+        "total_s": 2.304164642000046,
+        "cum_ttft_s": 1.1897616570000196
+      },
+      {
+        "turn": 5,
+        "tier": "LLM",
+        "ttft_s": 0.2921406690000481,
+        "total_s": 2.2466696179999985,
+        "cum_ttft_s": 1.4819023260000677
+      },
+      {
+        "turn": 6,
+        "tier": "LLM",
+        "ttft_s": 0.30016007400001854,
+        "total_s": 2.3303225170000132,
+        "cum_ttft_s": 1.7820624000000862
+      }
+    ],
+    "Stateless-Route (Alternating)": [
+      {
+        "turn": 1,
+        "tier": "LLM",
+        "ttft_s": 0.42260720000001584,
+        "total_s": 2.264447716999996,
+        "cum_ttft_s": 0.42260720000001584
+      },
+      {
+        "turn": 2,
+        "tier": "SLM",
+        "ttft_s": 0.120310499000027,
+        "total_s": 1.1857565789999853,
+        "cum_ttft_s": 0.5429176990000428
+      },
+      {
+        "turn": 3,
+        "tier": "LLM",
+        "ttft_s": 0.8965720389999774,
+        "total_s": 3.0461156060000008,
+        "cum_ttft_s": 1.4394897380000202
+      },
+      {
+        "turn": 4,
+        "tier": "SLM",
+        "ttft_s": 0.19919293599997445,
+        "total_s": 1.2710861350000187,
+        "cum_ttft_s": 1.6386826739999947
+      },
+      {
+        "turn": 5,
+        "tier": "LLM",
+        "ttft_s": 1.3412503879999917,
+        "total_s": 3.267737077999982,
+        "cum_ttft_s": 2.9799330619999864
+      },
+      {
+        "turn": 6,
+        "tier": "LLM",
+        "ttft_s": 0.28332882500001233,
+        "total_s": 2.2478411810000125,
+        "cum_ttft_s": 3.2632618869999988
+      }
+    ],
+    "Cascade-Routing": [
+      {
+        "turn": 1,
+        "tier": "LLM",
+        "ttft_s": 1.1585937240000135,
+        "total_s": 2.8145733759999985,
+        "cum_ttft_s": 1.1585937240000135
+      },
+      {
+        "turn": 2,
+        "tier": "SLM",
+        "ttft_s": 0.045392581999976755,
+        "total_s": 1.015407530999994,
+        "cum_ttft_s": 1.2039863059999902
+      },
+      {
+        "turn": 3,
+        "tier": "LLM",
+        "ttft_s": 1.1979255799999464,
+        "total_s": 3.0291835769999693,
+        "cum_ttft_s": 2.4019118859999367
+      },
+      {
+        "turn": 4,
+        "tier": "SLM",
+        "ttft_s": 0.05243281599996408,
+        "total_s": 0.7620891759999608,
+        "cum_ttft_s": 2.4543447019999007
+      },
+      {
+        "turn": 5,
+        "tier": "LLM",
+        "ttft_s": 0.9704768810000246,
+        "total_s": 2.7530869590000293,
+        "cum_ttft_s": 3.4248215829999253
+      },
+      {
+        "turn": 6,
+        "tier": "LLM",
+        "ttft_s": 1.0080579420000504,
+        "total_s": 2.8429775030000997,
+        "cum_ttft_s": 4.432879524999976
+      }
+    ],
+    "StateRoute (DRAM-Offload)": [
+      {
+        "turn": 1,
+        "tier": "LLM",
+        "ttft_s": 0.3757686189999845,
+        "total_s": 2.0214256790000036,
+        "cum_ttft_s": 0.3757686189999845
+      },
+      {
+        "turn": 2,
+        "tier": "LLM",
+        "ttft_s": 0.2357822440000632,
+        "total_s": 2.3610201170000664,
+        "cum_ttft_s": 0.6115508630000477
+      },
+      {
+        "turn": 3,
+        "tier": "LLM",
+        "ttft_s": 0.2548043530000541,
+        "total_s": 2.0226858390000757,
+        "cum_ttft_s": 0.8663552160001018
+      },
+      {
+        "turn": 4,
+        "tier": "LLM",
+        "ttft_s": 0.270490036999945,
+        "total_s": 2.0954372009999247,
+        "cum_ttft_s": 1.1368452530000468
+      },
+      {
+        "turn": 5,
+        "tier": "LLM",
+        "ttft_s": 0.2802322770000387,
+        "total_s": 2.1599838710000085,
+        "cum_ttft_s": 1.4170775300000855
+      },
+      {
+        "turn": 6,
+        "tier": "LLM",
+        "ttft_s": 0.2932513309999649,
+        "total_s": 2.243031905999999,
+        "cum_ttft_s": 1.7103288610000504
+      }
+    ]
+  }
+}
